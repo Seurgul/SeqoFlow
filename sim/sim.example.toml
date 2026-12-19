@@ -1,0 +1,40 @@
+# Simulator configuration template. Copy to sim/sim.toml (gitignored).
+
+[traces]
+# Map workload names to step_e2e trace JSON paths or globs (repo-relative).
+seqoflow = ["sim/traces/0.json", "sim/traces/1.json"]
+static   = ["sim/traces/0_pd.json", "sim/traces/1_pd.json"]
+
+[simulation]
+# Continuous mode (sim.run): set pairs OR schedulers, and loads OR arrival_rates.
+pairs = ["seqoflow:srtf", "static:srtf"]
+schedulers = []                  # fcfs | srtf | mlfq | pdb
+loads = [30, 50, 70, 90]         # offered-load %, may exceed 100
+arrival_rates = []               # Poisson queries/s
+seeds = [47, 48, 49]
+warmup = 1000.0                  # virtual seconds
+duration = 10000.0               # virtual seconds
+followup = 10000.0               # virtual seconds
+
+[scheduler]
+# Shared by sim.run and sim.finite_arrivals.
+srtf_alpha = 0.1                 # 0 = pure SRTF
+srtf_smoothing = 0.2             # residual-estimate weight in (0, 1]
+mlfq_levels = 4
+mlfq_base_quantum = "auto"       # seconds, or "auto" (median step)
+mlfq_boost_interval = "auto"     # seconds, or "auto" (20x mean service)
+pdb_batch_size = 4
+pdb_starvation_threshold = 0.75  # [0, 1]
+pdb_admission_interval = "auto"  # seconds, or "auto" (median step)
+pdb_high_fraction = 0.2          # [0, 1]
+
+[output]
+dir = "sim/results/custom"       # writes summary.csv and raw/*.json
+save_raw = true
+
+[finite]
+# Finite mode (sim.finite_arrivals); optional pairs/schedulers override [simulation].
+arrival_rates = [0.005, 0.01, 0.015, 0.02]
+tasks = 200
+seeds = [47, 48, 49]
+output_dir = "sim/results/finite_custom"

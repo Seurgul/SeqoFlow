@@ -1,0 +1,54 @@
+# Engine configuration template. Copy to a local TOML and pass via --config.
+
+[run]
+seed = 7395736784                # arrivals, template choice, bio randomization
+batch_size = 10                  # rows per source batch
+
+[workload]
+dataset = "bio"                  # bio | legal | patent
+plans = []                       # template indices, e.g. [0, 3]; [] = all
+randomize = true                 # randomize bio operator configs
+a = 0.2                          # bio selectivity variance
+b = "h"                          # bio prefill profile: l | m | h
+
+[scheduler]
+policy = "srtf"                  # srtf | fcfs | mlfq | pdb
+srtf_alpha = 0.1                 # SRTF aging weight
+srtf_smoothing = 0.2             # residual-estimate weight in (0, 1]
+mlfq_levels = 4
+mlfq_base_quantum = "auto"       # seconds, or "auto" (1.0)
+mlfq_boost_interval = "auto"     # seconds, or "auto" (60.0)
+pdb_batch_size = 4               # high-priority queries per batch
+pdb_starvation_threshold = 0.75  # low-priority starvation limit in [0, 1]
+pdb_admission_interval = "auto"  # seconds, or "auto" (1.0)
+pdb_high_fraction = 0.2          # share tagged high priority
+pdb_seed = 0                     # seed for high-priority tagging
+
+[execution]
+full_batch = false               # pass filtered rows downstream
+
+[profiling]
+piggyback = false                # send probes with execution on the LLM
+pipelined = true                 # profile ahead concurrently
+interval = 150                   # profile every Nth step
+budget = 20                      # evaluations per probe
+
+[models]
+# Profile names defined in models.json (template: models.example.json).
+slm = "slm"
+llm = "llm"
+
+[fluctuation]
+mode = "off"                     # off | on | burst (bio only)
+percent = 0                      # 0-100; 0 when mode = "off"
+bursts = 3                       # max B windows per source in burst mode
+
+[llm]
+max_concurrency = 0              # concurrent requests per call; 0 = unbounded
+
+[logging]
+level = "info"                   # debug | info | warning | error | critical | off
+
+[dump]
+enabled = false                  # write per-step JSONL dumps
+dir = ""                         # "" = op_dumps_t/
